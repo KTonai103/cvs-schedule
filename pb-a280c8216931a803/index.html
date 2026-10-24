@@ -101,8 +101,9 @@
   }
   .tab {
     flex: 1;
-    padding: 12px 8px;
+    padding: 12px 4px;
     text-align: center;
+    white-space: nowrap;
     font-size: 13px;
     font-weight: 500;
     color: var(--text-secondary);
@@ -161,6 +162,18 @@
   }
   .avatar.staff { background: #fce8e6; color: #d93025; }
   .avatar.shared { background: #e6f4ea; color: #1e8e3e; }
+  .avatar.dept { background: #f3e8fd; color: #8430ce; }
+  .card-name .tag {
+    display: inline-block;
+    font-size: 11px;
+    color: #8430ce;
+    background: #f3e8fd;
+    border-radius: 4px;
+    padding: 1px 6px;
+    margin-top: 3px;
+  }
+  .card-name .fav { color: #f29900; margin-right: 2px; }
+  .info-value.note { font-size: 13px; font-weight: 400; line-height: 1.5; }
   .card-name {
     flex: 1;
     min-width: 0;
@@ -280,7 +293,7 @@
 <div class="header">
   <div class="header-inner">
     <h1>心臓血管外科 電話帳</h1>
-    <div class="subtitle">R8.10.1付</div>
+    <div class="subtitle">PHS番号簿 R8.10.1付／日勤帯当番・当直表 R8.6.15更新</div>
     <div class="search-wrap">
       <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
       <input type="text" class="search-input" id="searchInput" placeholder="名前・読みで検索..." autocomplete="off" autofocus>
@@ -294,6 +307,7 @@
   <div class="tab" data-tab="doctor">医師</div>
   <div class="tab" data-tab="staff">スタッフ</div>
   <div class="tab" data-tab="shared">院内</div>
+  <div class="tab" data-tab="dept">循内・麻酔</div>
 </div>
 
 <div class="content" id="content"></div>
@@ -364,13 +378,12 @@ const DATA = {
   shared: [
     {name:"ICT感染症内科コンサルト",reading:"あいしーてぃー かんせんしょうないか",phs:"3355",dial:""},
     {name:"ICU看護師長",reading:"あいしーゆー かんごしちょう",phs:"6013",dial:""},
-    {name:"IVR放射線治療科",reading:"あいぶいあーる ほうしゃせんちりょうか",phs:"7705",dial:""},
-    {name:"ER救命ライター医師",reading:"いーあーる きゅうめい らいたーいし",phs:"8423",dial:""},
-    {name:"ER救命リーダーナース",reading:"いーあーる きゅうめい りーだーなーす",phs:"8420",dial:""},
-    {name:"ER救命センター詰め所",reading:"いーあーる きゅうめいせんたー つめしょ",phs:"1735717",dial:""},
     {name:"医局",reading:"いきょく",phs:"1733154",dial:""},
     {name:"医局秘書",reading:"いきょくひしょ",phs:"1733156",dial:""},
     {name:"移植コーディネーター 久保田さん",reading:"いしょくこーでぃねーたー くぼた",phs:"7855",dial:""},
+    {name:"ER救命ライター医師",reading:"いーあーる きゅうめい らいたーいし",phs:"8423",dial:"06-6816-8014",note:"高度救命救急センター（時間内①・時間外）"},
+    {name:"ER救命リーダーナース",reading:"いーあーる きゅうめい りーだーなーす",phs:"8420",dial:""},
+    {name:"ER救命センター詰め所",reading:"いーあーる きゅうめいせんたー つめしょ",phs:"1735717",dial:"",note:"高度救命救急センター 時間内②（救命C内線）"},
     {name:"エコー室",reading:"えこーしつ",phs:"1736610",dial:""},
     {name:"MEオペ室日勤",reading:"えむいー おぺしつにっきん",phs:"1736753",dial:""},
     {name:"ME 当直・ICU日勤",reading:"えむいー とうちょく あいしーゆーにっきん",phs:"7930",dial:""},
@@ -386,109 +399,233 @@ const DATA = {
     {name:"OPE手術室リーダーナース",reading:"おぺ しゅじゅつしつ りーだーなーす",phs:"7815",dial:""},
     {name:"OPE手術部薬剤部",reading:"おぺ しゅじゅつぶ やくざいぶ",phs:"1730720",dial:""},
     {name:"核医学検査",reading:"かくいがくけんさ",phs:"1736853",dial:""},
-    {name:"眼科 時間内",reading:"がんか じかんない",phs:"7477",dial:""},
-    {name:"眼科 当直",reading:"がんか とうちょく",phs:"7477",dial:"06-6816-2389"},
     {name:"冠動脈CT室",reading:"かんどうみゃく しーてぃーしつ",phs:"1736875",dial:""},
+    {name:"眼科 時間内",reading:"がんか じかんない",phs:"7477",dial:""},
+    {name:"眼科 当直",reading:"がんか とうちょく",phs:"7477",dial:"06-6816-3597"},
     {name:"緊急MRI検査（頭）",reading:"きんきゅう えむあーるあい あたま",phs:"2627",dial:""},
+    {name:"緊急心臓CT 遠地さん",reading:"きんきゅう しんぞうしーてぃー とおち",phs:"7851",dial:""},
     {name:"緊急CT検査（頭）",reading:"きんきゅう しーてぃーけんさ あたま",phs:"7830",dial:""},
     {name:"緊急CT検査（頭以外）",reading:"きんきゅう しーてぃーけんさ あたまいがい",phs:"2630",dial:""},
-    {name:"緊急心臓CT 遠地さん",reading:"きんきゅう しんぞうしーてぃー とおち",phs:"7851",dial:""},
     {name:"形成外科 時間内",reading:"けいせいげか じかんない",phs:"7196",dial:""},
-    {name:"形成外科 当直",reading:"けいせいげか とうちょく",phs:"7196",dial:"06-6816-2379"},
-    {name:"外科外来（Hブロック）",reading:"げかがいらい えいちぶろっく",phs:"1735401",dial:""},
-    {name:"血液・腫瘍内科 当直",reading:"けつえき しゅようないか とうちょく",phs:"8207",dial:"06-6816-3243"},
+    {name:"形成外科 当直",reading:"けいせいげか とうちょく",phs:"7196",dial:"06-6816-3331"},
+    {name:"血液・腫瘍内科 時間内",reading:"けつえき しゅようないか じかんない",phs:"7113",dial:""},
+    {name:"血液・腫瘍内科 当直",reading:"けつえき しゅようないか とうちょく",phs:"8207",dial:""},
     {name:"検体採取当番",reading:"けんたいさいしゅとうばん",phs:"2187",dial:"06-6816-8682"},
+    {name:"外科外来（Hブロック）",reading:"げかがいらい えいちぶろっく",phs:"1735401",dial:""},
     {name:"呼吸器外科 時間内",reading:"こきゅうきげか じかんない",phs:"8558",dial:""},
-    {name:"呼吸器内科/外科 当直",reading:"こきゅうきないか げか とうちょく",phs:"8208",dial:"06-6816-3108"},
-    {name:"呼吸器内科 時間内",reading:"こきゅうきないか じかんない",phs:"1736261",dial:""},
+    {name:"呼吸器内科/外科 当直",reading:"こきゅうきないか げか とうちょく",phs:"8208",dial:"06-6816-3303"},
+    {name:"呼吸器内科 時間内",reading:"こきゅうきないか じかんない",phs:"1736261",dial:"",note:"東7階病棟の内線"},
     {name:"国際医療センター通訳",reading:"こくさいいりょうせんたー つうやく",phs:"2886",dial:""},
     {name:"災害時優先回線（医局長室）",reading:"さいがいじゆうせんかいせん いきょくちょうしつ",phs:"2190",dial:""},
     {name:"細菌検査室",reading:"さいきんけんさしつ",phs:"1736681",dial:""},
     {name:"産科 時間内",reading:"さんか じかんない",phs:"7728",dial:""},
-    {name:"産科 当直",reading:"さんか とうちょく",phs:"7728",dial:"06-6816-2352"},
+    {name:"産科 当直",reading:"さんか とうちょく",phs:"7728",dial:"06-6816-3719"},
     {name:"歯科医師",reading:"しかいし",phs:"3810",dial:""},
     {name:"歯科外来",reading:"しかがいらい",phs:"1736540",dial:""},
-    {name:"耳鼻咽喉科・頭頸部外科 時間内",reading:"じびいんこうか とうけいぶげか じかんない",phs:"8216",dial:""},
-    {name:"耳鼻咽喉科・頭頸部外科 当直",reading:"じびいんこうか とうけいぶげか とうちょく",phs:"8216",dial:"06-6816-2412"},
-    {name:"入退院センター",reading:"にゅうたいいんせんたー",phs:"1735271",dial:""},
-    {name:"事務当直(PHS)",reading:"じむとうちょく",phs:"8255",dial:""},
-    {name:"循環器カテーテル検査予定調整",reading:"じゅんかんき かてーてるけんさ よていちょうせい",phs:"3727",dial:""},
-    {name:"循環器ハートコール",reading:"じゅんかんき はーとこーる",phs:"7000",dial:""},
-    {name:"循環器副当直",reading:"じゅんかんき ふくとうちょく",phs:"8202",dial:""},
-    {name:"循環器内科 主当直",reading:"じゅんかんきないか しゅとうちょく",phs:"8201",dial:"06-6816-3873"},
-    {name:"消化器外科 時間内（西11病棟）",reading:"しょうかきげか じかんない にしじゅういちびょうとう",phs:"6440",dial:""},
-    {name:"消化器外科 時間内（西10病棟）",reading:"しょうかきげか じかんない にしじゅうびょうとう",phs:"6400",dial:""},
-    {name:"消化器外科 当直",reading:"しょうかきげか とうちょく",phs:"3908",dial:"06-6816-3302"},
+    {name:"消化器外科 時間内（西11病棟）",reading:"しょうかきげか じかんない にしじゅういちびょうとう",phs:"6440",dial:"",note:"受持医不在時は当番医師へ自動転送。どうしても繋がらない場合は西10（6400）／西11（6440）病棟へ"},
+    {name:"消化器外科 時間内（西10病棟）",reading:"しょうかきげか じかんない にしじゅうびょうとう",phs:"6400",dial:"",note:"受持医不在時は当番医師へ自動転送。どうしても繋がらない場合は西10（6400）／西11（6440）病棟へ"},
+    {name:"消化器外科 当直",reading:"しょうかきげか とうちょく",phs:"3908",dial:"06-6816-3792"},
     {name:"消化器内科 時間内",reading:"しょうかきないか じかんない",phs:"8203",dial:""},
-    {name:"消化器内科 当直",reading:"しょうかきないか とうちょく",phs:"8203",dial:"06-6816-2142"},
-    {name:"小児科 時間内",reading:"しょうにか じかんない",phs:"7221",dial:""},
-    {name:"小児科 当直",reading:"しょうにか とうちょく",phs:"8226",dial:"06-6816-2187"},
+    {name:"消化器内科 当直",reading:"しょうかきないか とうちょく",phs:"8203",dial:"06-6816-8291"},
+    {name:"小児科 時間内",reading:"しょうにか じかんない",phs:"7221",dial:"",note:"8:30〜13:30。13:30以降・土日祝は当直 8226"},
+    {name:"小児科 当直",reading:"しょうにか とうちょく",phs:"8226",dial:"06-6816-8099",note:"平日13:30〜翌8:30・土日祝"},
     {name:"小児外科 時間内",reading:"しょうにげか じかんない",phs:"8562",dial:""},
-    {name:"小児外科 当直",reading:"しょうにげか とうちょく",phs:"8214",dial:"06-6816-2195"},
-    {name:"心エコー検査",reading:"しんえこーけんさ",phs:"3748",dial:""},
+    {name:"小児外科 当直",reading:"しょうにげか とうちょく",phs:"8214",dial:"06-6816-3882"},
+    {name:"心エコー検査",reading:"しんえこーけんさ しんえこーしつ ぎし",phs:"3748",dial:"",dept:"循環器内科"},
     {name:"神経科・精神科 時間内",reading:"しんけいか せいしんか じかんない",phs:"8221",dial:""},
-    {name:"神経科・精神科 当直",reading:"しんけいか せいしんか とうちょく",phs:"8221",dial:"06-6816-2180"},
-    {name:"腎臓/老年/総合診療科 当直",reading:"じんぞう ろうねん そうごうしんりょうか とうちょく",phs:"7091",dial:"06-6816-2118"},
+    {name:"神経科・精神科 当直",reading:"しんけいか せいしんか とうちょく",phs:"8221",dial:"06-6816-4032"},
     {name:"心臓外科当直",reading:"しんぞうげか とうちょく",phs:"8209",dial:"06-6816-4035"},
-    {name:"腎臓内科 時間内",reading:"じんぞうないか じかんない",phs:"2037",dial:""},
     {name:"心臓リハビリ 神田さん",reading:"しんぞうりはびり かんだ",phs:"3212",dial:""},
     {name:"心電図室",reading:"しんでんずしつ",phs:"1736606",dial:""},
+    {name:"耳鼻咽喉科・頭頸部外科 時間内",reading:"じびいんこうか とうけいぶげか じかんない",phs:"8216",dial:""},
+    {name:"耳鼻咽喉科・頭頸部外科 当直",reading:"じびいんこうか とうけいぶげか とうちょく",phs:"8216",dial:"06-6816-3109"},
+    {name:"事務当直（総合案内）①",reading:"じむとうちょく そうごうあんない",phs:"8577",dial:"",note:"統合診療棟1階 総合案内。8577 もしくは 8578"},
+    {name:"事務当直（総合案内）②",reading:"じむとうちょく そうごうあんない",phs:"8578",dial:"",note:"統合診療棟1階 総合案内。8577 もしくは 8578"},
+    {name:"事務当直（入退院センター）",reading:"じむとうちょく にゅうたいいんせんたー",phs:"8255",dial:""},
+    {name:"循環器カテーテル検査予定調整 三好さん",reading:"じゅんかんき かてーてるけんさ よていちょうせい みよし",phs:"3727",dial:"",note:"ハートセンター。カテ予定の確認、依頼メールはCCに",dept:"循環器内科"},
+    {name:"循環器ハートコール",reading:"じゅんかんき はーとこーる",phs:"7000",dial:"",note:"緊急・当直帯／TTE依頼。日中も入院主治医と関係ない事項はこちら",dept:"循環器内科"},
+    {name:"循環器内科 主当直",reading:"じゅんかんきないか しゅとうちょく",phs:"8201",dial:"06-6816-3873",dept:"循環器内科"},
+    {name:"循環器内科 時間内（日勤帯当番）",reading:"じゅんかんきないか じかんない にっきんたいとうばん",phs:"8202",dial:"",note:"当科入院の主治医と関係ない事項はハートコール 7000 へ",dept:"循環器内科"},
+    {name:"循環器内科 副当直",reading:"じゅんかんきないか ふくとうちょく",phs:"8202",dial:"06-6816-3874",dept:"循環器内科"},
+    {name:"腎臓内科 時間内",reading:"じんぞうないか じかんない",phs:"2037",dial:""},
+    {name:"腎臓内科/老年・高血圧内科/総合診療科 主当直",reading:"じんぞうないか ろうねん こうけつあつないか そうごうしんりょうか しゅとうちょく",phs:"7091",dial:"06-6816-3978"},
     {name:"整形外科 時間内",reading:"せいけいげか じかんない",phs:"8563",dial:""},
-    {name:"整形外科 当直",reading:"せいけいげか とうちょく",phs:"8217",dial:"06-6816-2318"},
+    {name:"整形外科 当直",reading:"せいけいげか とうちょく",phs:"8217",dial:"06-6816-3883"},
     {name:"第一ICUライター医師",reading:"だいいち あいしーゆー らいたーいし",phs:"3160",dial:""},
     {name:"第一ICUリーダーナース",reading:"だいいち あいしーゆー りーだーなーす",phs:"6130",dial:""},
     {name:"第二ICUライター医師",reading:"だいに あいしーゆー らいたーいし",phs:"3155",dial:""},
     {name:"第二ICUリーダーナース",reading:"だいに あいしーゆー りーだーなーす",phs:"6104",dial:""},
     {name:"地域連携室",reading:"ちいきれんけいしつ",phs:"1735090",dial:""},
-    {name:"DM糖尿病内科日中緊急",reading:"でぃーえむ とうにょうびょうないか にっちゅうきんきゅう",phs:"8204",dial:""},
     {name:"手配師",reading:"てはいし",phs:"7600",dial:"06-6816-4007"},
-    {name:"動静脈血管エコー",reading:"どうじょうみゃく けっかんえこー",phs:"7623",dial:""},
     {name:"透析受付",reading:"とうせきうけつけ",phs:"7038",dial:""},
     {name:"透析室",reading:"とうせきしつ",phs:"1736050",dial:""},
-    {name:"糖尿病/免疫内科 副当直",reading:"とうにょうびょう めんえきないか ふくとうちょく",phs:"7136",dial:"06-6816-2079"},
+    {name:"糖尿病・内分泌・代謝内科 時間内（DM日中緊急）",reading:"とうにょうびょう ないぶんぴつ たいしゃないか じかんない でぃーえむ にっちゅうきんきゅう",phs:"8204",dial:""},
+    {name:"糖尿病・内分泌・代謝内科/免疫内科 主当直",reading:"とうにょうびょう ないぶんぴつ たいしゃないか めんえきないか しゅとうちょく",phs:"8204",dial:"06-6816-3875"},
+    {name:"糖尿病・内分泌・代謝内科/免疫内科 副当直",reading:"とうにょうびょう ないぶんぴつ たいしゃないか めんえきないか ふくとうちょく",phs:"7136",dial:"06-6816-3276"},
+    {name:"動静脈血管エコー",reading:"どうじょうみゃく けっかんえこー",phs:"7623",dial:""},
     {name:"読影（頭）",reading:"どくえい あたま",phs:"1736804",dial:""},
     {name:"読影（腹）",reading:"どくえい はら",phs:"1736807",dial:""},
     {name:"読影（胸）",reading:"どくえい むね",phs:"1736806",dial:""},
-    {name:"内科外来（循環器呼吸器血液腎臓内科）",reading:"ないかがいらい じゅんかんきこきゅうき",phs:"1735361",dial:""},
     {name:"内科外来（消化器免疫内科）",reading:"ないかがいらい しょうかきめんえきないか",phs:"1735331",dial:""},
+    {name:"内科外来（循環器呼吸器血液腎臓内科）",reading:"ないかがいらい じゅんかんきこきゅうき",phs:"1735361",dial:""},
     {name:"内科外来（総合老年神経内科）",reading:"ないかがいらい そうごうろうねんしんけいないか",phs:"1736040",dial:""},
     {name:"西9病棟",reading:"にしきゅうびょうとう",phs:"1736360",dial:""},
     {name:"西9病棟看護師長",reading:"にしきゅうびょうとう かんごしちょう",phs:"6029",dial:""},
+    {name:"西9病棟 事務員",reading:"にしきゅうびょうとう じむいん",phs:"8850",dial:""},
     {name:"西9病棟 薬剤師",reading:"にしきゅうびょうとう やくざいし",phs:"3416",dial:""},
     {name:"西9病棟 リーダーナース",reading:"にしきゅうびょうとう りーだーなーす",phs:"6109",dial:""},
-    {name:"西9病棟 事務員",reading:"にしきゅうびょうとう じむいん",phs:"8850",dial:""},
     {name:"西6病棟",reading:"にしろくびょうとう",phs:"1736240",dial:""},
     {name:"西6病棟 リーダーナース",reading:"にしろくびょうとう りーだーなーす",phs:"6106",dial:""},
     {name:"日中ポータブルレントゲン",reading:"にっちゅう ぽーたぶるれんとげん",phs:"1736816",dial:""},
     {name:"乳腺・内分泌外科 時間内（午後）",reading:"にゅうせん ないぶんぴつげか じかんない ごご",phs:"8383",dial:""},
     {name:"乳腺・内分泌外科 時間内（午前）",reading:"にゅうせん ないぶんぴつげか じかんない ごぜん",phs:"8382",dial:""},
-    {name:"乳腺・内分泌外科 当直",reading:"にゅうせん ないぶんぴつげか とうちょく",phs:"8213",dial:"06-6816-2294"},
+    {name:"乳腺・内分泌外科 当直",reading:"にゅうせん ないぶんぴつげか とうちょく",phs:"7305",dial:""},
+    {name:"入退院センター",reading:"にゅうたいいんせんたー",phs:"1735271",dial:""},
     {name:"脳神経外科 時間内",reading:"のうしんけいげか じかんない",phs:"8222",dial:""},
-    {name:"脳神経外科 当直",reading:"のうしんけいげか とうちょく",phs:"8222",dial:"06-6816-2424"},
-    {name:"脳神経内科 当直",reading:"のうしんけいないか とうちょく",phs:"8220",dial:"06-6816-2158"},
-    {name:"脳卒中緊急コール",reading:"のうそっちゅう きんきゅうこーる",phs:"7369",dial:""},
+    {name:"脳神経外科 当直",reading:"のうしんけいげか とうちょく",phs:"8222",dial:"06-6816-3891"},
+    {name:"脳神経内科 時間内（脳卒中緊急コール）",reading:"のうしんけいないか じかんない のうそっちゅう きんきゅうこーる",phs:"7369",dial:""},
+    {name:"脳神経内科 当直",reading:"のうしんけいないか とうちょく",phs:"8220",dial:"06-6816-3888"},
     {name:"東9病棟",reading:"ひがしきゅうびょうとう",phs:"1736340",dial:""},
     {name:"東9病棟 薬剤師",reading:"ひがしきゅうびょうとう やくざいし",phs:"3402",dial:""},
     {name:"東3病棟",reading:"ひがしさんびょうとう",phs:"1736137",dial:""},
     {name:"泌尿器科 時間内",reading:"ひにょうきか じかんない",phs:"8212",dial:""},
-    {name:"泌尿器科 当直",reading:"ひにょうきか とうちょく",phs:"8212",dial:"06-6816-2376"},
+    {name:"泌尿器科 当直",reading:"ひにょうきか とうちょく",phs:"8212",dial:""},
     {name:"皮膚科 時間内",reading:"ひふか じかんない",phs:"1736575",dial:""},
-    {name:"皮膚科 当直",reading:"ひふか とうちょく",phs:"7180",dial:"06-6816-2203"},
+    {name:"皮膚科 当直",reading:"ひふか とうちょく",phs:"7180",dial:"06-6816-3304"},
     {name:"腹部エコー",reading:"ふくぶえこー",phs:"7801",dial:""},
     {name:"婦人科 時間内",reading:"ふじんか じかんない",phs:"7742",dial:""},
-    {name:"婦人科 当直",reading:"ふじんか とうちょく",phs:"7742",dial:"06-6816-2357"},
-    {name:"放射線科医師当直",reading:"ほうしゃせんか いしとうちょく",phs:"8227",dial:""},
+    {name:"婦人科 当直",reading:"ふじんか とうちょく",phs:"7742",dial:"06-6816-8743"},
+    {name:"放射線科 医師当直（診断・IVR／治療）",reading:"ほうしゃせんか いしとうちょく しんだん あいぶいあーる ちりょう",phs:"8227",dial:"06-6816-3895"},
     {name:"放射線科技師当直",reading:"ほうしゃせんか ぎしとうちょく",phs:"7838",dial:""},
+    {name:"放射線診断・IVR科 時間内",reading:"ほうしゃせんしんだん あいぶいあーるか じかんない",phs:"7705",dial:"",note:"Adamkiewicz等の読影相談"},
     {name:"放射線治療科 時間内",reading:"ほうしゃせんちりょうか じかんない",phs:"7664",dial:""},
-    {name:"麻酔科 時間内①",reading:"ますいか じかんない",phs:"7283",dial:""},
-    {name:"麻酔科 時間内②",reading:"ますいか じかんない",phs:"7270",dial:""},
-    {name:"麻酔科ライター医師/当直",reading:"ますいか らいたーいし とうちょく",phs:"8223",dial:""},
-    {name:"麻酔科外来",reading:"ますいかがいらい",phs:"1736130",dial:""},
+    {name:"麻酔科（ペインクリニック）時間内①",reading:"ますいか ぺいんくりにっく じかんない",phs:"7283",dial:"",note:"日勤帯当番 7283 もしくは 7270",dept:"麻酔科"},
+    {name:"麻酔科（ペインクリニック）時間内②",reading:"ますいか ぺいんくりにっく じかんない",phs:"7270",dial:"",note:"日勤帯当番 7283 もしくは 7270",dept:"麻酔科"},
+    {name:"麻酔科ライター医師/当直",reading:"ますいか らいたーいし とうちょく",phs:"8223",dial:"06-6816-3894",dept:"麻酔科"},
+    {name:"麻酔科外来",reading:"ますいかがいらい",phs:"1736130",dial:"",dept:"麻酔科"},
     {name:"免疫内科 時間内",reading:"めんえきないか じかんない",phs:"7136",dial:""},
     {name:"薬剤部薬剤師当直",reading:"やくざいぶ やくざいしとうちょく",phs:"1736008",dial:""},
     {name:"輸血部",reading:"ゆけつぶ",phs:"1735881",dial:""},
     {name:"輸血部緊急",reading:"ゆけつぶきんきゅう",phs:"8230",dial:""},
     {name:"老年・高血圧内科/総合診療科 時間内",reading:"ろうねん こうけつあつないか そうごうしんりょうか じかんない",phs:"2170",dial:""}
+  ],
+  dept: [
+    {name:"坂本 大輔",reading:"さかもと",phs:"7001",dept:"循環器内科",tag:"",note:""},
+    {name:"菅江 宏樹",reading:"すがえ",phs:"7002",dept:"循環器内科",tag:"",note:""},
+    {name:"坂田 泰史",reading:"さかた",phs:"7003",dept:"循環器内科",tag:"",note:""},
+    {name:"井戸 允清",reading:"いど",phs:"7004",dept:"循環器内科",tag:"",note:""},
+    {name:"田中 克尚",reading:"たなか",phs:"7005",dept:"循環器内科",tag:"",note:""},
+    {name:"岡田 佳築",reading:"おかだ",phs:"7006",dept:"循環器内科",tag:"",note:""},
+    {name:"西村 俊亮",reading:"にしむら",phs:"7077",dept:"循環器内科",tag:"",note:""},
+    {name:"小津 賢太郎",reading:"おづ",phs:"7008",dept:"循環器内科",tag:"",note:""},
+    {name:"家原 卓史",reading:"いえはら",phs:"7009",dept:"循環器内科",tag:"",note:""},
+    {name:"岡山 慶太",reading:"おかやま",phs:"7010",dept:"循環器内科",tag:"",note:""},
+    {name:"平野 賢一",reading:"ひらの",phs:"7011",dept:"循環器内科",tag:"",note:""},
+    {name:"村川 智一",reading:"むらかわ",phs:"7014",dept:"循環器内科",tag:"",note:""},
+    {name:"小川 翔",reading:"おがわ",phs:"7015",dept:"循環器内科",tag:"",note:""},
+    {name:"小杉 隼平",reading:"こすぎ",phs:"7017",dept:"循環器内科",tag:"CAG",note:"CAG単独の第2依頼先（院内メール）。直前は直接電話",fav:true},
+    {name:"田村 勇人",reading:"たむら",phs:"7018",dept:"循環器内科",tag:"",note:""},
+    {name:"七條 加奈",reading:"しちじょう",phs:"7019",dept:"循環器内科",tag:"",note:""},
+    {name:"美馬 響",reading:"みま",phs:"7021",dept:"循環器内科",tag:"",note:""},
+    {name:"佐々木 駿",reading:"ささき",phs:"7022",dept:"循環器内科",tag:"",note:""},
+    {name:"外海 洋平",reading:"そとみ",phs:"7023",dept:"循環器内科",tag:"",note:""},
+    {name:"安井 治代",reading:"やすい",phs:"7024",dept:"循環器内科",tag:"",note:""},
+    {name:"板持 秀晃",reading:"いたもち",phs:"7025",dept:"循環器内科",tag:"",note:""},
+    {name:"田端 智香",reading:"たばた",phs:"7026",dept:"循環器内科",tag:"",note:""},
+    {name:"関原 孝之",reading:"せきはら",phs:"2000",dept:"循環器内科",tag:"",note:""},
+    {name:"坂口 大起",reading:"さかぐち",phs:"2001",dept:"循環器内科",tag:"",note:""},
+    {name:"赤澤 康裕",reading:"あかざわ",phs:"2002",dept:"循環器内科",tag:"右心カテ（RHC）",note:"RHC依頼：院内メール（RHC+αの第1依頼先）",fav:true},
+    {name:"河村 明希登",reading:"かわむら",phs:"2003",dept:"循環器内科",tag:"",note:""},
+    {name:"内堀 真美",reading:"うちぼり",phs:"2004",dept:"循環器内科",tag:"外来事務補佐員",note:""},
+    {name:"田邊 和也",reading:"たなべ",phs:"2006",dept:"循環器内科",tag:"",note:""},
+    {name:"末谷 悠人",reading:"すえたに",phs:"2007",dept:"循環器内科",tag:"",note:""},
+    {name:"中谷 大作",reading:"なかたに",phs:"2008",dept:"循環器内科",tag:"",note:""},
+    {name:"肥後 修一朗",reading:"ひご",phs:"2009",dept:"循環器内科",tag:"",note:""},
+    {name:"岡 崇史",reading:"おか",phs:"2010",dept:"循環器内科",tag:"",note:""},
+    {name:"久保 佳奈",reading:"くぼ",phs:"2011",dept:"循環器内科",tag:"",note:""},
+    {name:"梶谷 憲司",reading:"かじたに",phs:"2012",dept:"循環器内科",tag:"",note:""},
+    {name:"木村 鎬成",reading:"きむら",phs:"2013",dept:"循環器内科",tag:"",note:""},
+    {name:"世良 英子",reading:"せら",phs:"2014",dept:"循環器内科",tag:"",note:""},
+    {name:"中野 智彰",reading:"なかの",phs:"2015",dept:"循環器内科",tag:"",note:""},
+    {name:"小西 正三",reading:"こにし",phs:"2016",dept:"循環器内科",tag:"",note:""},
+    {name:"安井 実代",reading:"やすい",phs:"2017",dept:"循環器内科",tag:"",note:""},
+    {name:"米澤 英之",reading:"よねざわ",phs:"2018",dept:"循環器内科",tag:"",note:""},
+    {name:"森下 優",reading:"もりした",phs:"2020",dept:"循環器内科",tag:"",note:""},
+    {name:"瀬川 貴嗣",reading:"せがわ",phs:"2021",dept:"循環器内科",tag:"",note:""},
+    {name:"西田 博穀",reading:"にしだ",phs:"2023",dept:"循環器内科",tag:"",note:""},
+    {name:"松﨑 高志",reading:"まつざき",phs:"2024",dept:"循環器内科",tag:"",note:""},
+    {name:"竹田 泰治",reading:"たけだ",phs:"2818",dept:"循環器内科",tag:"TEE（経食道心エコー）",note:"TEE依頼：院内メール（急ぎは電話）。当院でTTE施行後に依頼",fav:true},
+    {name:"山田 憲明",reading:"やまだ",phs:"2819",dept:"循環器内科",tag:"",note:""},
+    {name:"東野 奈生子",reading:"ひがしの/とうの",phs:"3734",dept:"循環器内科",tag:"",note:""},
+    {name:"横山 光樹",reading:"よこやま",phs:"3735",dept:"循環器内科",tag:"",note:""},
+    {name:"松廣 裕",reading:"まつひろ",phs:"3745",dept:"循環器内科",tag:"",note:""},
+    {name:"奥野 翔太",reading:"おくの",phs:"3746",dept:"循環器内科",tag:"",note:""},
+    {name:"太田垣 宏美",reading:"おおたがき",phs:"3747",dept:"循環器内科",tag:"ハートシート",note:"ハートシート症例のミトコンドリアシンチ",fav:true},
+    {name:"七種 佳納子",reading:"さいくさ/さえぐさ",phs:"3749",dept:"循環器内科",tag:"",note:""},
+    {name:"笹川 亜紀",reading:"ささがわ",phs:"8819",dept:"循環器内科",tag:"東9病棟 事務補佐",note:""},
+    {name:"松岡 研",reading:"まつおか",phs:"8206",dept:"循環器内科",tag:"",note:""},
+    {name:"上田 薫平",reading:"うえだ",phs:"3725",dept:"循環器内科",tag:"ハートセンター",note:""},
+    {name:"咲尾 隆滋",reading:"さきお",phs:"3726",dept:"循環器内科",tag:"ハートセンター",note:""},
+    {name:"中村 大輔",reading:"なかむら",phs:"3728",dept:"循環器内科",tag:"CAG・RHC・ハートセンター",note:"CAG単独の第1依頼先／RHC+αの第2依頼先（院内メール）",fav:true},
+    {name:"長谷川 英哲",reading:"はせがわ",phs:"3730",dept:"循環器内科",tag:"ハートセンター",note:""},
+    {name:"坂本 陽子",reading:"さかもと",phs:"3732",dept:"循環器内科",tag:"ハートセンター",note:""},
+    {name:"木岡 秀隆",reading:"きおか",phs:"3736",dept:"循環器内科",tag:"ハートセンター",note:""},
+    {name:"小関 正博",reading:"こせき/おぜき",phs:"3737",dept:"循環器内科",tag:"ハートセンター",note:""},
+    {name:"西口 武寿",reading:"にしぐち",phs:"3739",dept:"循環器内科",tag:"ハートセンター",note:""},
+    {name:"ハートセンター LVAD",reading:"はーとせんたー えるばど",phs:"3741",dept:"循環器内科",tag:"ハートセンター",note:""},
+    {name:"栗原 佳子",reading:"くりはら",phs:"3744",dept:"循環器内科",tag:"ハートセンター",note:""},
+    {name:"増山 潔",reading:"ますやま",phs:"3248",dept:"循環器内科",tag:"ハートセンター",note:""},
+    {name:"高橋 亜矢子",reading:"たかはし",phs:"7270",dept:"麻酔科",tag:"ペイン日勤帯当番PHS",note:"麻酔科（ペインクリニック）日勤帯当番 7283 もしくは 7270"},
+    {name:"麻酔科 医局秘書①",reading:"ますいか いきょくひしょ",phs:"7271",dept:"麻酔科",tag:"医局",note:""},
+    {name:"笠原 聡士",reading:"かさはら",phs:"7272",dept:"麻酔科",tag:"",note:""},
+    {name:"岡田 康佑",reading:"おかだ",phs:"7273",dept:"麻酔科",tag:"",note:""},
+    {name:"麻酔科 医局（受電用）",reading:"ますいか いきょく じゅでんよう",phs:"7274",dept:"麻酔科",tag:"医局",note:""},
+    {name:"仲井 祐貴",reading:"なかい",phs:"7275",dept:"麻酔科",tag:"",note:""},
+    {name:"池村 彩華",reading:"いけむら",phs:"7276",dept:"麻酔科",tag:"",note:""},
+    {name:"堺 奈生美",reading:"さかい",phs:"7277",dept:"麻酔科",tag:"",note:""},
+    {name:"山本 俊介",reading:"やまもと",phs:"7278",dept:"麻酔科",tag:"",note:""},
+    {name:"佐藤 眞理子",reading:"さとう",phs:"7279",dept:"麻酔科",tag:"",note:""},
+    {name:"二田 紀代",reading:"ふただ/にた",phs:"7280",dept:"麻酔科",tag:"",note:""},
+    {name:"氏本 大介",reading:"うじもと",phs:"7281",dept:"麻酔科",tag:"",note:""},
+    {name:"新井 弓紀子",reading:"あらい",phs:"7282",dept:"麻酔科",tag:"",note:""},
+    {name:"松田 陽一",reading:"まつだ",phs:"7283",dept:"麻酔科",tag:"ペイン日勤帯当番PHS",note:"麻酔科（ペインクリニック）日勤帯当番 7283 もしくは 7270"},
+    {name:"乕田 凪穂",reading:"とらだ",phs:"7284",dept:"麻酔科",tag:"",note:""},
+    {name:"松本 悠",reading:"まつもと",phs:"7285",dept:"麻酔科",tag:"",note:""},
+    {name:"野田 純希",reading:"のだ",phs:"7286",dept:"麻酔科",tag:"",note:""},
+    {name:"井浦 晃",reading:"いうら",phs:"7287",dept:"麻酔科",tag:"",note:""},
+    {name:"妙中 浩紀",reading:"たえなか",phs:"7288",dept:"麻酔科",tag:"",note:""},
+    {name:"酒向 玄輝",reading:"さこう",phs:"7289",dept:"麻酔科",tag:"",note:""},
+    {name:"播磨 恵",reading:"はりま",phs:"7290",dept:"麻酔科",tag:"",note:""},
+    {name:"原 直寛",reading:"はら",phs:"7293",dept:"麻酔科",tag:"",note:""},
+    {name:"小林 大輝",reading:"こばやし",phs:"7297",dept:"麻酔科",tag:"",note:""},
+    {name:"濱田 弘美",reading:"はまだ",phs:"7299",dept:"麻酔科",tag:"",note:""},
+    {name:"髙橋 佑季",reading:"たかはし",phs:"7894",dept:"麻酔科",tag:"",note:""},
+    {name:"伊藤 広登",reading:"いとう",phs:"7897",dept:"麻酔科",tag:"",note:""},
+    {name:"吉田 健史",reading:"よしだ",phs:"7899",dept:"麻酔科",tag:"",note:""},
+    {name:"堀池 博吏",reading:"ほりいけ",phs:"2525",dept:"麻酔科",tag:"",note:""},
+    {name:"麻酔科 医局秘書②",reading:"ますいか いきょくひしょ",phs:"2526",dept:"麻酔科",tag:"医局",note:""},
+    {name:"鈴木 努",reading:"すずき",phs:"2527",dept:"麻酔科",tag:"",note:""},
+    {name:"杉田 直樹",reading:"すぎた",phs:"2530",dept:"麻酔科",tag:"",note:""},
+    {name:"本堂 方人",reading:"ほんどう",phs:"2531",dept:"麻酔科",tag:"",note:""},
+    {name:"氏家 彩織",reading:"うじいえ",phs:"2532",dept:"麻酔科",tag:"",note:""},
+    {name:"吉田 悠人",reading:"よしだ",phs:"2533",dept:"麻酔科",tag:"",note:""},
+    {name:"弓場 智雄",reading:"ゆば",phs:"2534",dept:"麻酔科",tag:"",note:""},
+    {name:"尾芝 幸奈",reading:"おしば",phs:"2535",dept:"麻酔科",tag:"",note:""},
+    {name:"高瀬 由衣",reading:"たかせ",phs:"2536",dept:"麻酔科",tag:"",note:""},
+    {name:"寺田 梨花子",reading:"てらだ",phs:"2537",dept:"麻酔科",tag:"",note:""},
+    {name:"望月 舜一朗",reading:"もちづき",phs:"2538",dept:"麻酔科",tag:"",note:""},
+    {name:"北山 彩",reading:"きたやま",phs:"2540",dept:"麻酔科",tag:"",note:""},
+    {name:"岩田 博文",reading:"いわた",phs:"2541",dept:"麻酔科",tag:"",note:""},
+    {name:"立花 萌々香",reading:"たちばな",phs:"2542",dept:"麻酔科",tag:"",note:""},
+    {name:"福世 太一",reading:"ふくよ/ふくせ",phs:"2543",dept:"麻酔科",tag:"",note:""},
+    {name:"木西 悠紀",reading:"きにし",phs:"2725",dept:"麻酔科",tag:"",note:""},
+    {name:"山中 百優",reading:"やまなか",phs:"2726",dept:"麻酔科",tag:"",note:""},
+    {name:"中谷 昌平",reading:"なかたに",phs:"2727",dept:"麻酔科",tag:"",note:""},
+    {name:"片山 瑞貴",reading:"かたやま",phs:"2728",dept:"麻酔科",tag:"",note:""},
+    {name:"金森 愛佳",reading:"かなもり",phs:"2729",dept:"麻酔科",tag:"",note:""},
+    {name:"西尾 龍太郎",reading:"にしお",phs:"3150",dept:"麻酔科",tag:"",note:""},
+    {name:"田中 愛子",reading:"たなか",phs:"3159",dept:"麻酔科",tag:"",note:""},
+    {name:"那波 大輔",reading:"なば/なわ",phs:"3163",dept:"麻酔科",tag:"",note:""}
   ]
 };
 
@@ -545,7 +682,16 @@ function matches(item, query) {
          item.reading.toLowerCase().includes(q) ||
          (item.phs && item.phs.includes(q)) ||
          (item.dial && item.dial.includes(q)) ||
-         (item.personal && item.personal.includes(q));
+         (item.personal && item.personal.includes(q)) ||
+         (item.tag && item.tag.toLowerCase().includes(q)) ||
+         (item.note && item.note.toLowerCase().includes(q)) ||
+         (item.dept && item.dept.includes(q));
+}
+
+// 循内・麻酔タブ：★（手配師がよく依頼する先生）を先頭に
+function deptMembers(dept, query) {
+  const items = DATA.dept.filter(d => d.dept === dept && matches(d, query));
+  return items.filter(d => d.fav).concat(items.filter(d => !d.fav));
 }
 
 function phoneIcon() {
@@ -564,15 +710,18 @@ function renderInfoRow(label, value, callable) {
 }
 
 function renderCard(item, type, query) {
-  const avatarClass = type === 'staff' ? ' staff' : type === 'shared' ? ' shared' : '';
+  const avatarClass = type === 'staff' ? ' staff' : type === 'shared' ? ' shared' : type === 'dept' ? ' dept' : '';
   const initial = item.name.charAt(0);
-  const nameHtml = highlight(item.name, query);
+  const nameHtml = (item.fav ? '<span class="fav">★</span>' : '') + highlight(item.name, query);
   const readingHtml = highlight(item.reading, query);
   const yearHtml = item.year ? `<div class="year">${item.year}</div>` : '';
+  const tagHtml = item.tag ? `<div class="tag">${highlight(item.tag, query)}</div>` : '';
 
   let bodyRows = '';
-  if (type === 'shared') {
+  if (type === 'shared' || type === 'dept') {
     bodyRows += renderInfoRow('内線', item.phs, true);
+    if (item.dial) bodyRows += renderInfoRow('外線', item.dial, true);
+    if (item.note) bodyRows += `<div class="info-row"><span class="info-label">メモ</span><span class="info-value note">${escapeHtml(item.note)}</span></div>`;
   } else {
     bodyRows += renderInfoRow('PHS内線', item.phs, true);
     bodyRows += renderInfoRow('PHS外線', item.dial, true);
@@ -587,7 +736,7 @@ function renderCard(item, type, query) {
       <div class="card-name">
         <div class="name">${nameHtml}</div>
         <div class="reading">${readingHtml}</div>
-        ${yearHtml}
+        ${yearHtml}${tagHtml}
       </div>
       <svg class="expand-icon" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>
     </div>
@@ -615,6 +764,21 @@ function render() {
     const items = DATA.shared.filter(d => matches(d, query));
     if (items.length) sections.push({label: `院内連絡先（${items.length}）`, items, type: 'shared'});
     total += items.length;
+  }
+  if (currentTab === 'all') {
+    const items = ['循環器内科', '麻酔科'].flatMap(dp => deptMembers(dp, query));
+    if (items.length) sections.push({label: `循環器内科・麻酔科（${items.length}）`, items, type: 'dept'});
+    total += items.length;
+  }
+  if (currentTab === 'dept') {
+    // 窓口（院内連絡先の再掲）＋個人PHS
+    for (const dp of ['循環器内科', '麻酔科']) {
+      const desk = DATA.shared.filter(d => d.dept === dp && matches(d, query));
+      if (desk.length) sections.push({label: `${dp} 窓口（${desk.length}）`, items: desk, type: 'shared'});
+      const members = deptMembers(dp, query);
+      if (members.length) sections.push({label: `${dp}（${members.length}）`, items: members, type: 'dept'});
+      total += desk.length + members.length;
+    }
   }
 
   if (total === 0) {
